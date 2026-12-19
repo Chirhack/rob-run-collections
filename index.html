@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@500;600&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#111317;--tile:#1b1e24;--ink:#f1efe9;--mute:#9a9ea8;--gold:#f0b429;--purple:#b57bff}
-:root[data-theme=light]{color-scheme:light;--bg:#efece4;--tile:#fff;--ink:#16171a;--mute:#5d6169;--gold:#b07400;--purple:#7436d6}
+:root{color-scheme:dark;--bg:#111317;--tile:#1b1e24;--ink:#f1efe9;--mute:#9a9ea8;--gold:#f0b429;--purple:#b57bff;--teal:#3fc1a5}
+:root[data-theme=light]{color-scheme:light;--bg:#efece4;--tile:#fff;--ink:#16171a;--mute:#5d6169;--gold:#b07400;--purple:#7436d6;--teal:#13806a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.3 Inter,system-ui,sans-serif;overflow-x:clip}
 main{padding:12px 12px 40px;max-width:1400px;margin:0 auto}
@@ -27,22 +27,51 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 .t img{width:100%;height:84px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
 .t b{font-weight:600;font-size:15px;line-height:1.2}
 .t span{font-size:12px;color:var(--mute)}
+.tabs{display:flex;gap:6px;width:100%}
+.tabs button{flex:1;font:600 17px Oswald,sans-serif;letter-spacing:.3px;min-height:48px;border-radius:12px;border:2px solid #444a55;background:transparent;color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--gold);border-color:var(--gold);color:#111}
+#troc{--c:var(--teal)}
+.r{background:var(--tile);border:3px solid var(--teal);border-radius:14px;padding:12px;margin-bottom:12px}
+.r h3{font:500 22px/1.1 Oswald,sans-serif;margin:0 0 10px;color:var(--teal)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.it{width:118px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.it img{width:100%;height:76px;object-fit:contain;filter:drop-shadow(0 3px 6px rgba(0,0,0,.45))}
+.it b{font-size:13px;font-weight:600;line-height:1.2}
+.it i{font-style:normal;font:600 20px Oswald,sans-serif;color:var(--gold)}
+.op{font:600 28px Oswald,sans-serif;color:var(--mute)}
+.cash{font:600 22px Oswald,sans-serif;color:#7bd88f;padding:0 4px}
+.res{border:2px dashed var(--teal);border-radius:12px;padding:6px}
+.use{margin:10px 0 0;font-size:14px;color:var(--mute)}.use strong{color:var(--ink)}
+.tb{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.tb td,.tb th{padding:8px 6px;border-bottom:1px solid #2c3038;text-align:left;vertical-align:middle}
+.tb img{width:44px;height:44px;object-fit:contain}
+.warn{background:#2a2316;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px;font-size:14px;margin:6px 0 14px}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <header>
- <h1>À garder pour les collections</h1>
+ <div class="tabs" role="tablist"><button role="tab" data-t="col" aria-selected="true">Collections</button><button role="tab" data-t="troc" aria-selected="false">Troc · Porte suspecte</button></div>
+ <h1 id="ttl">À garder pour les collections</h1>
  <div class="f" id="f">
   <button data-k="all" aria-pressed="true">Tout</button>
   <button data-k="g" aria-pressed="false">Doré</button>
   <button data-k="v" aria-pressed="false">Violet</button>
  </div>
 </header>
+<div id="col">
 <section class="g" id="g"><h2>Doré <small>30 objets · set de 3 = 500 000 $</small></h2><div class="grid"></div></section>
 <section class="v" id="v"><h2>Violet <small>29 objets · set de 3 = 150 000 $</small></h2><div class="grid"></div></section>
 <p style="color:var(--mute);font-size:13px;margin-top:24px">Tout objet doré ou violet absent de cette page ne sert à aucune collection : vends-le. Images et données : MetaForge (décembre 2026).</p>
+</div>
+<div id="troc" hidden>
+<p class="warn">Porte suspecte au fond du saloon du <strong>Lenny's Motel</strong> (zone sûre). Tu donnes tout d'un coup, cash compris. Chaque troc te <strong>fait perdre de l'argent sur le papier</strong> : ne troque que si tu fais le casse derrière, sinon vends les objets.</p>
+<div id="recettes"></div>
+<h2 style="color:var(--teal)">Comment remplir les objets <small>achetés vides au Marché noir</small></h2>
+<table class="tb" id="rempl"></table>
+<p style="color:var(--mute);font-size:13px;margin-top:18px">Lingot d'or et Décodeur épique sont marqués « troquables » mais n'ont aucune recette : vends les lingots. Le Droit d'expulsion n'est plus au troc depuis le 17/11. Le Jammer (Grand Hotel) se trouve seulement en butin rare. Source : MetaForge, mis à jour le 14/12/2026.</p>
+</div>
 </main>
 <script>
 {
@@ -66,6 +95,22 @@ const f=document.getElementById('f');
 f.addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;
  f.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));
  document.getElementById('g').hidden=k==='v';document.getElementById('v').hidden=k==='g';});
+const R=[
+ ["Perceuse (Drill)",[["action_camera_2_full","Action Camera II pleine",1],["usb_1_full","USB Hacking Tool plein",2]],"50 000 $",["drill_1","Drill"],"<strong>Coffre de la Banque</strong> : 3,6 à 4 M$ (+ 3 Mini Drills). Tu donnes ~550 000 $ d\'objets : à faire seulement si le casse est prêt."],
+ ["Carte ID · lingots de la Banque",[["deposit_box_1_full","Clés de coffres pleines",1]],"",["vip_key_5","ID Card (or)"],"<strong>Salle des lingots d\'or</strong> de la Banque. Les clés se remplissent en ouvrant les coffres individuels de la Banque."],
+ ["Coupe-verre (Glass Cutter)",[["tablet_1_full","Code Tablet pleine",3]],"",["glass_cutter_1","Glass Cutter"],"<strong>Pièce d\'exposition de l\'Art Gallery</strong>. Les 3 tablettes valent 225 000 $ à la revente."],
+ ["Carte ID · armurerie du commissariat",[["police_evidence_1","Preuve (Evidence)",20]],"",["vip_key_4","ID Card (armurerie)"],"<strong>Armurerie du Police Station</strong> : armes, munitions, grenades. Pas de coffre, pas de Mini Drill."],
+ ["Décodeur épique",[["decoder_1","Décodeur (vert)",3]],"10 000 $",["decoder_2","Decoder Epic"],"<strong>Pirater les bases</strong> des autres joueurs. Autre recette : 1 Action Camera II pleine (beaucoup plus cher, à éviter)."],
+ ["Fusible électronique III",[["defense_module_2","Fusible II",1]],"250 000 $",["defense_module_3","Fuse III"],"<strong>Défense de ta base</strong> (5 points). Même prix au Trade Laptop une fois débloqué."],
+ ["Badge de lieutenant",[["police_badge_1","Badge de sergent",15]],"",["police_badge_2","Badge lieutenant"],"<strong>Équipement de lieutenant</strong> une fois en service police. Coûte 40 000 $ au palier II."]];
+const it=(img,n,q)=>`<div class="it"><img src="img/${img}.webp" alt="" loading="lazy">${q>1?`<i>×${q}</i>`:''}<b>${esc(n)}</b></div>`;
+document.getElementById('recettes').innerHTML=R.map(([t,give,cash,[ri,rn],use])=>`<div class="r"><h3>${esc(t)}</h3><div class="row">${give.map(([i,n,q])=>it(i,n,q)).join('<span class="op">+</span>')}${cash?`<span class="op">+</span><span class="cash">${cash}</span>`:''}<span class="op">→</span><div class="res">${it(ri,rn,1)}</div></div><p class="use">${use}</p></div>`).join('');
+const F=[["usb_1_full","USB Hacking Tool","Pirater les ordis des pièces fermées","5 pts : Grand Hotel, Strip Club, Police Station, Gas Station donnent 2 pts","50 000 $"],["tablet_1_full","Code Tablet","Craquer des coffres à Looty Bay","4 pts","20 000 $"],["deposit_box_1_full","Clés de coffres","Ouvrir les coffres individuels de la Banque","60 pts","100 000 $"],["action_camera_2_full","Action Camera II","Crimes au bon niveau de notoriété","70 pts","30 000 $"]];
+document.getElementById('rempl').innerHTML='<tr><th></th><th>Objet</th><th>Se remplit en…</th><th>Barre</th><th>Prix vide</th></tr>'+F.map(([i,n,h,p,c])=>`<tr><td><img src="img/${i}.webp" alt=""></td><td><b>${n}</b></td><td>${h}</td><td>${p}</td><td>${c}</td></tr>`).join('');
+const tabs=document.querySelector('.tabs');
+const show=t=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.getElementById('col').hidden=t!=='col';document.getElementById('troc').hidden=t!=='troc';f.hidden=t!=='col';document.getElementById('ttl').textContent=t==='col'?'À garder pour les collections':'Troc pour les gros casses';history.replaceState(null,'',t==='troc'?'#troc':location.pathname)};
+tabs.addEventListener('click',e=>{const t=e.target.dataset.t;if(t)show(t)});
+if(location.hash==='#troc')show('troc');
 }
 </script>
 </body>
