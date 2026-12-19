@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tri des collections ROB RUN</title>
-<meta name="claude:search" content="Grille visuelle des objets de ROB RUN à garder pour les collections : chaque objet doré (légendaire) et violet (épique) en grande image avec son nom, pour trier son coffre d'un coup d'œil. Filtre doré ou violet, objets classés par type. Fond sombre, cadres or et violet.">
+<meta name="claude:search" content="Grille visuelle des objets de ROB RUN à garder pour les collections : chaque objet doré (légendaire) et violet (épique) en grande image avec son nom, pour trier son coffre d'un coup d'œil. Filtre doré ou violet, objets de même famille placés côte à côte dans une seule grille. Fond sombre, cadres or et violet.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@500;600&display=swap">
 <style>
@@ -48,11 +48,20 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 {
 const G=[["Nightfall Collectible Knife","blade_5"],["SkyDragon Lighter","lighter_5"],["DUCHEE Perfume","perfume_5"],["High-precision Stove","burner_3"],["Joker's Choice Deck","poker_cards_5"],["Refined Gunpowder Kit","gunpowder_3"],["MASK Comic Book","comics_5"],["PENARAI Necklace","necklace_6"],["Royal Motors Emblem","car_parts_1"],["Premium Car Compressor","car_parts_8"],["Tuver Phone","phone_5"],["Modern Tactical Binoculars","equipment_7"],["CollectiToy x TA","toy_5"],["Premium Dashcam","car_device_5"],["Eason McKinley Card","baseball_card_1"],["Krystal Authority Bottle","alcohol_12"],["POLEX Watch","watch_5"],["Playgirl Condoms","condoms_5"],["Beat Head Headphones","headphones_5"],["Tactical Carabiner","equip_carbine_4"],["Drone Controller","weapon_trinket_3"],["PD STATION Laptop","laptop_4"],["Pit Bull Bobblehead","car_trinket_5"],["PRIDE Ring","ring_6"],["Dental Loupes","pharma_tools_5"],["Synthetic Gun Grease","gun_grease_3"],["Collectible Multitool","equipment_11"],["OPALINE Magazine","journal_5"],["AMINA Earrings","earrings_2"],["Cosmetic Ampule","vial_5"]];
 const V=[["Deity Statue","antique_1","×2 (2 sets)"],["Car Perfume","car_trinket_3"],["Racer Keychain","car_trinket_4"],["Professional Gun Cleaning Kit","weapon_cleaning_2"],["Professional Gun Grease","gun_grease_2"],["Ballistic Chronograph","weapon_trinket_2"],["DIGITAL SOUL Comic Book","comics_3"],["LACROCAS Perfume","perfume_4"],["Zipit Condoms","condoms_3"],["Vial With Liquid","vial_2"],["Glucometer","pharma_tools_3"],["Cyber Collectible Knife","blade_4"],["Standard Gunpowder Kit","gunpowder_2"],["Reinforced Carabiner","equip_carbine_3"],["CollectiToy #3 Figure","toy_3"],["Old Huba Cigars","cigar_2"],["Mystic Card Chronicles Deck","poker_cards_2"],["Steering Wheel","car_parts_5"],["Dashcam","car_device_3"],["HUBRID Laptop","laptop_3"],["Eclipse Bottle","alcohol_6"],["PENARAI Watch","watch_6"],["REFIER Necklace","necklace_4"],["ZTX Console","console_3"],["DS MAX Headphones","headphones_3"],["MAFFI Ring","ring_5"],["Old Pocket Bottle","alcohol_10","×4 pour le set"],["Premium Multitool","equipment_10"],["RedOlive Lighter","lighter_3","×2 pour le set"]];
+const CAT=[
+ ["Bijoux, montres & statue",/^(necklace|ring|earrings|watch|antique)/],
+ ["Multimédia",/^(phone|laptop|headphones|console|car_device|weapon_trinket_3)/],
+ ["Alcool, tabac & soirée",/^(alcohol|cigar|lighter|perfume|condoms)/],
+ ["Médical",/^(vial|pharma_tools)/],
+ ["Voiture",/^(car_parts|car_trinket)/],
+ ["Armes & entretien",/^(gun_grease|gunpowder|weapon_cleaning|weapon_trinket|blade)/],
+ ["Équipement & outils",/^(burner|equipment|equip_carbine)/],
+ ["Jeux, BD & figurines",/^(comics|journal|baseball_card|poker_cards|toy)/]];
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const tile=([n,img,note])=>`<div class="t"><img src="img/${img}.webp" alt="" loading="lazy"><b>${esc(n)}</b>${note?`<span>${note}</span>`:''}</div>`;
-const sort=a=>[...a].sort((x,y)=>x[1].localeCompare(y[1]));
-document.querySelector('#g .grid').innerHTML=sort(G).map(tile).join('');
-document.querySelector('#v .grid').innerHTML=sort(V).map(tile).join('');
+const groups=a=>CAT.map(([name,re])=>{const it=a.filter(x=>re.test(x[1])&&!a.done?.has(x));it.forEach(x=>(a.done??=new Set).add(x));return it.sort((x,y)=>x[1].localeCompare(y[1])).map(tile).join('')}).join('');
+document.querySelector('#g .grid').innerHTML=groups(G);
+document.querySelector('#v .grid').innerHTML=groups(V);
 const f=document.getElementById('f');
 f.addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;
  f.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));
