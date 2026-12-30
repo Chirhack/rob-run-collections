@@ -60,13 +60,40 @@ button.t:focus-visible,#x:focus-visible{outline:3px solid var(--ink);outline-off
 #fiche li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #8884}
 #fiche em{font-style:normal;color:var(--mute);white-space:nowrap}
 #fiche .px{margin:6px 0 0}#fiche .nt{font-size:13px;color:var(--mute);margin:12px 0 0}
+#zone{position:relative;height:max(380px,calc(100dvh - 370px));border-radius:14px;overflow:hidden;border:2px solid #444a55;--mer:#0d2530;--cote:#1b4653;--terre:#2b3038;--bord:#1b1e24;--route:#59606d}
+:root[data-theme=light] #zone{--mer:#8cc7d2;--cote:#b6e0e5;--terre:#f7efdf;--bord:#fff;--route:#a39f95}
+#svgc{display:block;width:100%;height:100%;background:var(--mer);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#svgc:active{cursor:grabbing}
+.cote path{fill:var(--cote);stroke:var(--cote);stroke-width:14;stroke-linejoin:round}
+.terre path{fill:var(--terre);stroke:var(--terre);stroke-width:3}
+.zone{font:600 13px Oswald,sans-serif;letter-spacing:2px;fill:var(--ink);opacity:.45;text-anchor:middle;pointer-events:none}
+.pin{cursor:pointer}.pin text{text-anchor:middle;pointer-events:none}
+.pin .nom{font:600 11px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:3px}
+.loin .nom{display:none}
+.pin:hover circle,.pin:focus-visible circle{stroke-width:4}.pin:focus{outline:none}
+.pin.off{opacity:.18}.pin.sur>circle{stroke:#67d83a;stroke-width:4}
+.nb circle{fill:#fff;stroke:#111;stroke-width:1!important}.nb text{font:700 10px Inter,sans-serif;fill:#111}
+#zb{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px}
+#zb button{width:44px;height:44px;font-size:22px;border-radius:10px;border:2px solid #444a55;background:var(--tile);color:var(--ink);cursor:pointer}
+.barre{display:flex;gap:8px;margin:8px 0;max-width:560px}
+#cherche{flex:1;min-height:44px;font:600 16px Inter,sans-serif;padding:0 10px;border-radius:10px;border:2px solid #444a55;background:var(--tile);color:var(--ink)}
+#efface{min-height:44px;padding:0 14px;font:600 15px Inter,sans-serif;border-radius:10px;border:2px solid #444a55;background:transparent;color:var(--ink);cursor:pointer}
+#couches{display:flex;flex-wrap:wrap;gap:6px;padding:2px 0 8px}
+@media(max-width:700px){#couches{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}}
+#couches button{flex:none;min-height:40px;padding:0 12px;font:600 14px Inter,sans-serif;border-radius:20px;border:2px solid #444a55;background:transparent;color:var(--mute);cursor:pointer}
+#couches button[aria-pressed=true]{color:var(--ink);border-color:var(--gold);background:var(--tile)}
+#trouve{margin:0 0 8px;color:var(--mute);font-size:14px}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.mini button{font:600 12px Inter,sans-serif;color:var(--ink);background:var(--bg);border:2px solid #444a55;border-radius:10px;padding:6px;cursor:pointer}
+.mini img{display:block;width:100%;height:48px;object-fit:contain;margin-bottom:4px}
+.voir{width:100%;min-height:46px;margin-top:14px;font:600 16px Inter,sans-serif;border-radius:10px;border:0;background:var(--gold);color:#111;cursor:pointer}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <header>
- <div class="tabs" role="tablist"><button role="tab" data-t="col" aria-selected="true">Collections</button><button role="tab" data-t="troc" aria-selected="false">Troc · Porte suspecte</button></div>
+ <div class="tabs" role="tablist"><button role="tab" data-t="col" aria-selected="true">Collections</button><button role="tab" data-t="troc" aria-selected="false">Troc</button><button role="tab" data-t="carte" aria-selected="false">Carte</button></div>
  <h1 id="ttl">À garder pour les collections</h1>
  <div class="f" id="f">
   <button data-k="all" aria-pressed="true">Tout</button>
@@ -91,6 +118,13 @@ button.t:focus-visible,#x:focus-visible{outline:3px solid var(--ink);outline-off
 <h2 style="color:var(--teal)">Comment remplir les objets <small>achetés vides au Marché noir</small></h2>
 <table class="tb" id="rempl"></table>
 <p style="color:var(--mute);font-size:13px;margin-top:18px">Lingot d'or et Décodeur épique sont marqués « troquables » mais n'ont aucune recette : vends les lingots. Le Droit d'expulsion est de nouveau au troc depuis le 18/12, contre des décodeurs : regarde le nombre demandé à la porte. Le Jammer (Grand Hotel) se trouve seulement en butin rare. Source : MetaForge, mis à jour le 14/12/2026.</p>
+</div>
+<div id="carte" hidden>
+<div class="barre"><select id="cherche" aria-label="Chercher un objet ou un type de butin sur la carte"></select><button type="button" id="efface" hidden>Effacer</button></div>
+<div id="couches" role="group" aria-label="Éléments affichés"></div>
+<p id="trouve" role="status"></p>
+<div id="zone"><svg id="svgc" role="group" aria-label="Carte de Looty Bay"></svg><div id="zb"><button type="button" id="zp" aria-label="Zoomer">+</button><button type="button" id="zm" aria-label="Dézoomer">−</button><button type="button" id="zt" aria-label="Voir toute la carte">⤢</button></div></div>
+<p style="color:var(--mute);font-size:13px">Carte de Looty Bay redessinée et simplifiée : rues et côtes approximatives. Positions et chiffres : <a href="https://metaforge.app/rob-run/map/looty-bay" style="color:inherit">MetaForge</a>, 30/12/2026. Butin garanti = cash et objets fixes au prix de base, hors trouvailles au hasard.</p>
 </div>
 </main>
 <dialog id="fiche" aria-labelledby="ft"><div class="hd"><img id="fi" alt=""><h3 id="ft"></h3><button id="x" type="button" aria-label="Fermer">✕</button></div><div id="fc"></div></dialog>
@@ -145,9 +179,10 @@ document.querySelector('#v .grid').innerHTML=groups(V);
 document.querySelector('.e .grid').innerHTML=groups(E);
 document.querySelector('.c .grid').innerHTML=C.map(tile).join('');
 const dlg=document.getElementById('fiche');
-document.getElementById('col').addEventListener('click',e=>{const b=e.target.closest('button.t');if(!b)return;
- document.getElementById('fi').src=`img/${b.dataset.i}.webp`;document.getElementById('ft').textContent=b.querySelector('b').textContent;
- document.getElementById('fc').innerHTML=fiche(b.dataset.i);dlg.style.setProperty('--c',getComputedStyle(b).getPropertyValue('--c'));dlg.showModal();dlg.scrollTop=0;});
+const ficheObjet=(img,nom)=>{const im=document.getElementById('fi');im.hidden=false;im.src=`img/${img}.webp`;document.getElementById('ft').textContent=nom;
+ const o=LIEUX[img];document.getElementById('fc').innerHTML=fiche(img)+(o.b.length||o.t?`<button type="button" class="voir" data-m="${img}">Voir sur la carte</button>`:'');
+ dlg.style.setProperty('--c',getComputedStyle(document.querySelector(`.t[data-i="${img}"]`)).getPropertyValue('--c'));if(!dlg.open)dlg.showModal();dlg.scrollTop=0;};
+document.getElementById('col').addEventListener('click',e=>{const b=e.target.closest('button.t');if(b)ficheObjet(b.dataset.i,b.querySelector('b').textContent)});
 dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.id==='x')dlg.close()});
 const f=document.getElementById('f');
 f.addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;
@@ -166,9 +201,135 @@ document.getElementById('recettes').innerHTML=R.map(([t,give,cash,[ri,rn],use])=
 const F=[["usb_1_full","USB Hacking Tool","Pirater les ordis des pièces fermées","5 pts : Grand Hotel, Strip Club, Police Station, Gas Station donnent 2 pts","50 000 $"],["tablet_1_full","Code Tablet","Craquer des coffres à Looty Bay","4 pts","20 000 $"],["deposit_box_1_full","Clés de coffres","Ouvrir les coffres individuels de la Banque","60 pts","100 000 $"],["action_camera_2_full","Action Camera II","Crimes au bon niveau de notoriété","70 pts","30 000 $"]];
 document.getElementById('rempl').innerHTML='<tr><th></th><th>Objet</th><th>Se remplit en…</th><th>Barre</th><th>Prix vide</th></tr>'+F.map(([i,n,h,p,c])=>`<tr><td><img src="img/${i}.webp" alt=""></td><td><b>${n}</b></td><td>${h}</td><td>${p}</td><td>${c}</td></tr>`).join('');
 const tabs=document.querySelector('.tabs');
-const show=t=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));document.getElementById('col').hidden=t!=='col';document.getElementById('troc').hidden=t!=='troc';f.hidden=t!=='col';document.getElementById('ttl').textContent=t==='col'?'À garder pour les collections':'Troc pour les gros casses';history.replaceState(null,'',t==='troc'?'#troc':location.pathname)};
+const TITRE={col:'À garder pour les collections',troc:'Troc pour les gros casses',carte:'Carte de Looty Bay'};
+const show=t=>{tabs.querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));Object.keys(TITRE).forEach(k=>document.getElementById(k).hidden=k!==t);f.hidden=t!=='col';document.getElementById('ttl').textContent=TITRE[t];try{history.replaceState(null,'',t==='col'?location.pathname:'#'+t)}catch{}};
 tabs.addEventListener('click',e=>{const t=e.target.dataset.t;if(t)show(t)});
-if(location.hash==='#troc')show('troc');
+const C_GRIS=C;
+// Carte de Looty Bay : dessin maison, positions relevées d'après la carte MetaForge (30/12/2026).
+{
+const PX=(x,y)=>[542+.557*x,508.5-.545*y],NS='http://www.w3.org/2000/svg',$=i=>document.getElementById(i);
+const TERRE=[
+[[268,182],[300,168],[312,167],[318,146],[330,143],[340,158],[362,165],[385,155],[398,165],[412,168],[420,150],[438,149],[470,158],[495,165],[507,185],[508,230],[501,270],[504,295],[480,330],[456,375],[441,395],[433,440],[426,500],[440,535],[440,555],[432,590],[420,608],[395,615],[378,620],[340,620],[300,606],[262,592],[235,576],[218,556],[215,520],[225,470],[240,430],[262,395],[265,370],[255,345],[232,335],[240,310],[230,290],[222,265],[212,250],[235,230],[250,205]],
+[[472,400],[485,399],[497,385],[512,378],[522,388],[527,405],[540,411],[560,408],[580,408],[596,425],[598,445],[594,490],[575,512],[575,535],[578,555],[577,590],[545,605],[525,614],[505,606],[488,600],[482,565],[482,535],[466,512],[464,440],[472,430]],
+[[637,268],[675,247],[700,257],[733,245],[772,237],[798,238],[805,290],[812,322],[828,350],[836,380],[838,460],[836,530],[838,606],[750,609],[690,612],[638,616],[630,590],[630,540],[632,470],[628,435],[612,405],[608,375],[610,335],[622,310],[640,290]]];
+const lisse=p=>{const n=p.length;let d=`M${p[0]}`;for(let i=0;i<n;i++){const[a,b,c,e]=[p[(i-1+n)%n],p[i],p[(i+1)%n],p[(i+2)%n]];d+=`C${b[0]+(c[0]-a[0])/7},${b[1]+(c[1]-a[1])/7} ${c[0]-(e[0]-b[0])/7},${c[1]-(e[1]-b[1])/7} ${c}`}return d+'Z'};
+const R1=['110 542 914 542','253 542 254 510 262 480 285 455 300 425 305 405 303 380 290 350 270 312 266 295 275 279 295 271 380 271 410 280 435 295 446 315 440 340 420 365 413 400 415 440 412 542','446 322 500 327 615 336 668 347 850 296','694 597 694 410 688 375 678 347','694 408 800 386','643 475 808 475','751 395 751 542','788 314 803 375 806 450 806 542','643 597 643 430 628 375 632 310 645 285 670 277 740 262 748 275 755 320'];
+const R2=['306 270 306 200 315 192 410 192 420 200 420 235 410 278','350 192 350 270','350 232 380 232 418 238','350 542 350 462 318 430 342 409 357 409 384 432 350 462','318 430 302 410','384 432 402 412 415 405','266 485 285 498 350 500','350 542 352 560 370 568 393 560 395 542','503 431 528 458 528 542','482 479 566 479','643 597 694 597 740 595 788 586 790 542'];
+// [nom, icône, x, y, indice BAT, butin garanti, temps (s), caméras, alarme, accès, types d'emplacements]
+const B=[
+["Banque","🏦",341.5,381,-1,"3 626 000 à 3 996 000 $",378,0,0,"Perceuse (Drill), Carte ID dorée (lingots), 3 Mini Drills","bank_vault:13,deposit_box:12,safe:3"],
+["Commissariat","🚓",-65,-1.5,26,"504 942 à 595 392 $",182,1,0,"Carte d'accès (pièce fermée), Carte ID (armurerie), 3 Mini Drills","weapons:29,drugs:8,safe:3,bank_vault:2,container:1,gear:1"],
+["Grand Hotel","🏨",-338.4,219,6,"63 556 à 118 556 $",123,2,0,"Carte d'accès, 2 Mini Drills, Jammer (pièce d'exposition)","jewellery:27,alcohol:7,art:6,drugs:3,cash_register:2,container:2,safe:2,bank_vault:1"],
+["Strip Club","💃",-467,-15.4,7,"62 690 à 105 840 $",131,0,1,"Clé de chambre (VIP), Clé de coffre, 2 Mini Drills","alcohol:12,cash_register:10,container:7,drugs:5,electronics:4,safe:3,art:1,bank_vault:1,weapons:1"],
+["Cottage n°3","🌿",-251.5,540.5,24,"59 204 à 99 504 $",134,1,0,"Carte d'accès (pièce fermée), 2 Mini Drills","container:9,drugs:8,electronics:3,car_parts:2,safe:2,alcohol:2,art:2,bank_vault:1,weapons:1"],
+["Station-service","⛽",239.7,124,5,"16 150 à 21 100 $",195,0,0,"2 Clés de chambre (gauche et droite), Clé de coffre, 3 Mini Drills","car_parts:10,container:9,alcohol:6,safe:4,weapons:2,bank_vault:1,cash_register:1,drugs:1,gear:1"],
+["Bijouterie est","💎",364.3,41.8,11,"4 500 à 10 800 $",6,2,0,"","jewellery:22,container:4,cash_register:1,weapons:1"],
+["Bijouterie ouest","💎",-423.3,113.6,10,"4 500 à 10 800 $",6,2,0,"","jewellery:22,container:4,cash_register:1,weapons:1"],
+["Art Gallery","🖼️",-11,-119.4,25,"10 650 à 15 900 $",120,3,0,"Carte d'accès, 2 Mini Drills, Coupe-verre (pièce d'exposition)","art:71,drugs:23,safe:2,gear:2,weapons:2,electronics:1"],
+["Reef Hotel","🏨",-369.2,-30.4,9,"1 050 à 3 900 $",132,2,0,"Clé de chambre, Clé de coffre, 2 Mini Drills","container:7,alcohol:5,art:4,safe:3,electronics:2,cash_register:1"],
+["Seasons Hotel","🏨",-283.8,-28.9,8,"950 à 3 700 $",7,1,0,"Clé de coffre","container:4,alcohol:4,art:3,cash_register:1,safe:1,weapons:1"],
+["Ocean Breeze Café","☕",-326.9,-236.5,3,"2 550 à 8 700 $",4,0,0,"Clé de coffre","alcohol:8,electronics:5,cash_register:2,container:2,safe:1,weapons:1"],
+["Rusty Burgers","🍔",242.4,37.4,4,"2 250 à 8 100 $",7,0,0,"Clé de coffre","electronics:5,container:4,alcohol:4,cash_register:2,safe:1,weapons:1"],
+["Équipement est","🎒",319.3,-122.5,13,"1 950 à 5 700 $",128,0,0,"Clé de chambre, 2 Mini Drills","gear:9,container:3,safe:2,weapons:2,cash_register:1"],
+["Équipement ouest","🎒",-307.5,74.6,12,"1 950 à 5 700 $",128,0,0,"Clé de chambre, 2 Mini Drills","gear:9,container:3,safe:2,weapons:2,cash_register:1"],
+["Électronique centre-ville","💻",220,257.8,17,"1 500 à 4 800 $",6,1,0,"","electronics:9,container:4,cash_register:1,weapons:1"],
+["Électronique Sunny Beach","💻",-254,47.9,16,"1 500 à 4 800 $",4,0,0,"Clé de coffre","electronics:17,container:2,cash_register:1,safe:1"],
+["Supérette Sunny Beach","🛒",-390.6,89.5,0,"1 800 à 5 400 $",70,1,0,"Clé de chambre, Clé de coffre, 1 Mini Drill","alcohol:9,container:6,safe:2,cash_register:1,weapons:1"],
+["Supérette centre","🛒",462.4,102.7,2,"1 650 à 5 100 $",7,0,0,"Clé de coffre","alcohol:7,container:4,cash_register:1,safe:1,weapons:1"],
+["Supérette nord","🛒",505.4,270.2,1,"1 200 à 3 000 $",70,1,0,"Clé de chambre, Clé de coffre, 1 Mini Drill","alcohol:9,container:6,safe:2,cash_register:1,weapons:1"],
+["Pharmacie Sunny Beach","💊",-271.6,53.8,18,"2 100 à 6 000 $",72,1,0,"Clé de chambre, Clé de coffre, 1 Mini Drill","medicine:12,container:7,safe:2,cash_register:1,weapons:1"],
+["Pharmacie centre-ville","💊",364.8,107.3,19,"1 500 à 3 600 $",72,1,0,"Clé de chambre, Clé de coffre, 1 Mini Drill","medicine:12,container:7,safe:2,cash_register:1,weapons:1"],
+["Armurerie est","🔫",434.7,-108.9,15,"1 650 à 5 100 $",129,0,0,"Clé de chambre, 2 Mini Drills","weapons:19,container:4,safe:2,cash_register:1"],
+["Armurerie ouest","🔫",-316.6,38.1,14,"1 650 à 5 100 $",129,0,0,"Clé de chambre, 2 Mini Drills","weapons:19,container:4,safe:2,cash_register:1"],
+["Cottage n°5","🏠",-310.2,480,22,"8 704 à 9 304 $",74,0,0,"Clé de chambre, 1 Mini Drill","container:9,art:8,drugs:2,electronics:2,safe:1,alcohol:1,weapons:1"],
+["Manoir de l'aristocrate","🏛️",-369,501,20,"530 à 980 $",8,1,0,"","container:5,art:5,car_parts:3,cash_register:3,alcohol:2,electronics:2,safe:1,weapons:1"],
+["Cottage de luxe","🏡",-305,538,21,"460 à 760 $",8,0,0,"","art:7,container:5,electronics:3,car_parts:2,weapons:2,safe:1,alcohol:1"],
+["Cottage n°4","🏠",-263,465.7,23,"300 à 600 $",10,0,1,"","container:6,electronics:4,art:3,car_parts:2,safe:1,alcohol:1,medicine:1,weapons:1"]];
+const NT={bank_vault:"Butin de chambre forte",deposit_box:"Coffres individuels",safe:"Coffres-forts",weapons:"Armes et munitions",drugs:"Drogue",container:"Conteneurs",gear:"Équipement",jewellery:"Vitrines de bijoux",alcohol:"Alcool et cigares",art:"Art et antiquités",cash_register:"Caisses",electronics:"Électronique",car_parts:"Pièces auto",medicine:"Médicaments"};
+const pts=s=>s.split(';').map(p=>p.split(',').map(Number));
+// clé : [nom, icône, couleur, positions, explication]
+const C={
+buyer:["Receleurs","💰","#7bd88f",pts("-290,-180;-105,474;329,-24;388,239"),"Point de vente « Huckster »."],
+atm:["Distributeurs","🏧","#4db5ff",pts("-474,-22;-344,239;-310,-201;-284,82;-216,309;4,-99;30,120;225,265;341,385;351,373;375,30;387,-102;504,262;522,50"),"Distributeur de billets (ATM)."],
+veh:["Véhicules","🚗","#c9d1de",pts("-475,22;-454,255;-384,108;-358,56;-280,-159;-270,-39;-221,302;-195,525;-118,25;-109,179;-72,132;-59,-24;-15,-100;15,-36;253,82;254,385;322,40;367,-128;413,177;493,254;523,90"),"Borne de parking : sors ta voiture ou loues-en une. Une voiture louée ne peut pas être améliorée."],
+ech:["Échange de cargaison","🔁","#ffb86b",pts("-381,58;436,171"),"Point d'échange de cargaison."],
+ev:["Événement cargaison","📦","#ff7ac6",pts("-493,25;-464,-113;-380,55;-287,-165;-231,282;-124,463;-25,198;91,85;170,46;262,474;307,212;412,431;436,167;491,-149"),"Endroit où l'événement de cargaison peut apparaître."],
+conq:["Conquête (clans)","🚩","#b57bff",pts("-480,-37,6;-421,125,6;-391,98,3;-373,-43,3;-345,200,12;-330,-226,3;-327,32,3;-309,88,3;-281,-43,3;-276,61,3;-243,54,3;-7,-103,12;231,267,3;233,45,3;245,130,6;309,-126,3;356,367,12;372,111,3;374,48,6;446,-106,3;469,108,3;498,273,3"),""],
+safe:["Coffres-forts","🔒","#f0b429",pts("-491,-11;-490,1;-453,-10;-402,90;-396,80;-379,513;-365,207;-365,-16;-364,206;-357,-20;-356,-13;-341,-244;-312,28;-311,25;-310,547;-307,87;-307,88;-300,467;-292,-17;-268,37;-267,53;-265,544;-261,549;-257,49;-255,482;-61,16;-61,17;-51,15;-24,-150;4,-136;234,126;239,98;239,119;240,119;245,31;311,-113;311,-112;329,401;330,400;330,399;348,105;364,103;440,-119;440,-122;454,103;514,264;515,276"),"Coffre-fort. Derrière une porte à clé, il faut 1 Mini Drill par coffre."],
+cam:["Caméras","📹","#ff6b6b",pts("-469,-5;-464,4;-461,5;-430,99;-428,106;-413,99;-410,113;-390,80;-383,499;-382,503;-382,-26;-378,497;-365,-20;-362,514;-354,221;-348,214;-346,205;-334,240;-324,219;-315,467;-307,29;-296,73;-286,-29;-263,50;-256,545;-254,487;-246,35;-239,535;-70,-4;-63,13;-59,-9;-51,14;-27,-150;-3,-127;-3,-129;17,-133;213,253;216,248;232,130;233,33;321,372;328,389;329,-115;331,385;349,36;355,40;361,99;361,24;365,383;373,32;444,-118;509,279"),"Caméra : casse-la avant qu'elle déclenche l'alarme."],
+alarm:["Tableaux d'alarme","🚨","#ff9d3c",pts("-489,-14;-435,105;-403,82;-382,489;-373,-10;-342,-241;-323,469;-290,560;-283,-2;-261,32;-250,487;-239,529;201,256;227,131;255,29;343,99;350,44;452,96;520,271"),"Tableau électrique : force-le pour couper les caméras et l'alarme du bâtiment."],
+metal:["Détecteurs de métaux","🧲","#9a9ea8",pts("-423,123;-326,37;-307,37;343,371;345,372;371,48;425,-110;444,-110"),"Détecteur de métaux à l'entrée."]};
+const on=new Set(['buyer','atm']),svg=$('svgc');
+const route=(l,w,c)=>l.map(p=>`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`).join('');
+const terre=(x='')=>TERRE.map(p=>`<path d="${lisse(p)}" ${x}/>`).join('')+`<path d="M356 610h16v18h10v32h-38v-32h12zM641 246l62-39M676 226l16 26" ${x}/>`;
+svg.innerHTML=`<g class="cote">${terre()}</g><g class="terre">${terre()}</g>${route(R1,13,'var(--bord)')}${route(R2,9,'var(--bord)')}${route(R1,10,'var(--route)')}${route(R2,6.5,'var(--route)')}
+${[["LORAINE HILLS",368,330],["SUNNY BEACH",345,585],["ÎLE DU MILIEU",530,425],["CENTRE-VILLE",726,430]].map(([t,x,y])=>`<text class="zone" x="${x}" y="${y}">${t}</text>`).join('')}<g id="pins"></g>`;
+let v,taille=1;const pins=$('pins');
+const dispo=()=>svg.getBoundingClientRect();
+const pin=(x,y,ic,c,r,cls,data,nom)=>`<g class="pin ${cls}" data-x="${x}" data-y="${y}" ${data} role="button" ${cls.includes('bat')?'tabindex="0"':''} aria-label="${esc(nom)}"><title>${esc(nom)}</title><circle r="${r}" fill="#14171d" stroke="${c}" stroke-width="2"/><text dy=".36em" font-size="${r*1.15}">${ic}</text>${cls.includes('bat')?`<text class="nom" y="${r+12}">${esc(nom)}</text>`:''}</g>`;
+function dessine(){
+ pins.innerHTML=Object.entries(C).filter(([k])=>on.has(k)).map(([k,[n,ic,c,p]])=>p.map((q,i)=>{const[x,y]=PX(q[0],q[1]);return pin(x,y,ic,c,9,'pt',`data-c="${k}" data-n="${i}"`,n)}).join('')).join('')
+ +(on.has('bat')?B.map((b,i)=>{const[x,y]=PX(b[2],b[3]);return pin(x,y,b[1],'#f0b429',14,'bat',`data-b="${i}"`,b[0])}).join(''):'');
+ marque();place();
+}
+function place(){const r=dispo();if(!r.width)return;const k=v[2]/r.width;const z=768/v[2];taille=k*(z<1.3&&r.width<600?.72:1);
+ svg.setAttribute('viewBox',v.join(' '));svg.classList.toggle('loin',k>.72);
+ pins.querySelectorAll('.pin').forEach(p=>p.setAttribute('transform',`translate(${p.dataset.x} ${p.dataset.y}) scale(${taille})`));}
+function borne(){const r=dispo(),q=r.height/r.width||.7;v[2]=Math.max(60,Math.min(r.width<600?900:1100,v[2]));v[3]=v[2]*q;v[0]=Math.max(150-v[2]*.6,Math.min(880-v[2]*.4,v[0]));v[1]=Math.max(120-v[3]*.6,Math.min(670-v[3]*.4,v[1]));}
+function tout(){const r=dispo(),q=r.height/r.width||.7;const w=Math.max(690,540/q);v=[525-w/2,398-w*q/2,w,w*q];borne();place();}
+function zoom(f,cx,cy){const r=dispo();cx??=r.left+r.width/2;cy??=r.top+r.height/2;const a=(cx-r.left)/r.width,b=(cy-r.top)/r.height;const X=v[0]+a*v[2],Y=v[1]+b*v[3];v[2]*=f;borne();v[0]=X-a*v[2];v[1]=Y-b*v[3];borne();place();}
+// recherche
+const cherche=$('cherche');
+const opt=(t,a)=>`<optgroup label="${t}">${[...a].sort((x,y)=>x[0].localeCompare(y[0])).map(([n,i])=>`<option value="i:${i}">${esc(n)}</option>`).join('')}</optgroup>`;
+cherche.innerHTML='<option value="">Que cherches-tu ?</option><optgroup label="Type de butin">'+Object.entries(NT).map(([k,n])=>`<option value="t:${k}">${n}</option>`).join('')+'</optgroup>'+opt('Dorés',G)+opt('Violets',V)+opt('Verts',E)+opt('Gris',C_GRIS);
+const compte=(b,t)=>+((b[10].match(new RegExp('(?:^|,)'+t+':(\\d+)'))||[])[1]||0);
+function trouve(){const q=cherche.value;if(!q)return null;const id=q.slice(2),m=new Map();
+ if(q[0]==='t')B.forEach((b,i)=>{const n=compte(b,id);if(n)m.set(i,[n,1])});
+ else{const o=LIEUX[id],rack=o.b.some(x=>x[1]);B.forEach((b,i)=>{const e=o.b.find(x=>x[0]===b[4]),n=o.t&&!rack?(TYPE[o.t][1][b[4]]||0):0;if(e)m.set(i,[e[1]||n||'★',1]);else if(n)m.set(i,[n,0])})}
+ return m;}
+function marque(){const m=trouve(),info=$('trouve');pins.querySelectorAll('.bat').forEach(p=>{const e=m&&m.get(+p.dataset.b);p.classList.toggle('off',!!m&&!e);p.classList.toggle('sur',!!e&&!!e[1]);p.querySelector('.nb')?.remove();
+  if(e){p.insertAdjacentHTML('beforeend',`<g class="nb" transform="translate(12 -12)"><circle r="8.5"/><text dy=".36em">${e[0]}</text></g>`)}});
+ pins.querySelectorAll('.pt').forEach(p=>p.classList.toggle('off',!!m));
+ $('efface').hidden=!m;
+ if(!m){info.textContent='Appuie sur un bâtiment pour voir son butin, ses clés et ses objets de collection.';return}
+ const sur=[...m.values()].filter(e=>e[1]).length;
+ info.textContent=!m.size?(LIEUX[cherche.value.slice(2)]?.v.length?'Aucun bâtiment connu : cet objet s\'achète chez un vendeur en rôle Citoyen.':'Aucun lieu connu pour cet objet.'):cherche.value[0]==='t'?`${m.size} bâtiment${m.size>1?'s':''}. Le chiffre est le nombre d'emplacements.`:`${m.size} bâtiment${m.size>1?'s':''} possible${m.size>1?'s':''}${sur&&sur<m.size?`, dont ${sur} où l'objet est signalé (cercle vert)`:''}. Le chiffre est le nombre d'emplacements.`;}
+cherche.onchange=()=>{if(cherche.value&&!on.has('bat')){on.add('bat');couches()}dessine()};
+$('efface').onclick=()=>{cherche.value='';dessine()};
+// couches
+function couches(){$('couches').innerHTML=[['bat',['Bâtiments','🏠',,B]],...Object.entries(C)].map(([k,c])=>`<button type="button" data-l="${k}" aria-pressed="${on.has(k)}">${c[1]} ${c[0]} <small>${c[3].length}</small></button>`).join('')}
+on.add('bat');$('couches').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.l;on.has(k)?on.delete(k):on.add(k);b.setAttribute('aria-pressed',on.has(k));dessine()};
+// fiches
+const ouvre=(t,h,c)=>{const im=$('fi');im.hidden=true;$('ft').textContent=t;$('fc').innerHTML=h;const d=$('fiche');d.style.setProperty('--c',c);if(!d.open)d.showModal();d.scrollTop=0};
+const li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+const NOMS=Object.fromEntries([...G,...V,...E,...C_GRIS].map(x=>[x[1],x[0]]));
+function batiment(i){const b=B[i],s=b[6],t=(s>=60?Math.floor(s/60)+' min '+(s%60?s%60+' s':''):s+' s').trim();
+ const ici=Object.entries(LIEUX).filter(([,o])=>o.b.some(x=>x[0]===b[4])).sort((x,y)=>y[1].p-x[1].p);
+ const reset=b[4]===-1?'4 à 8 min':'3 à 7 min';
+ ouvre(b[1]+' '+b[0],li([`Butin garanti <em><strong>${b[5]}</strong></em>`,`Temps d'ouverture total <em>${t}</em>`,`Retour du butin <em>${reset}</em>`,`Sécurité <em>${b[7]?b[7]+' caméra'+(b[7]>1?'s':''):'pas de caméra'}${b[8]?', alarme':''}</em>`])
+ +`<h4>Pour tout ouvrir</h4>`+(b[9]?li(b[9].split(', ')):'<p class="px">Aucun matériel spécial.</p>')
+ +`<h4>Emplacements de butin</h4>`+li(b[10].split(',').map(x=>{const[k,n]=x.split(':');return`${NT[k]} <em>${n}</em>`}))
+ +(ici.length?`<h4>Objets de collection à chercher ici</h4><div class="mini">${ici.map(([k])=>`<button type="button" data-o="${k}"><img src="img/${k}.webp" alt=""><span>${esc(NOMS[k])}</span></button>`).join('')}</div>`:''),'#f0b429');}
+$('fc').addEventListener('click',e=>{const o=e.target.closest('[data-o]'),m=e.target.closest('[data-m]');
+ if(o){ficheObjet(o.dataset.o,NOMS[o.dataset.o])}
+ if(m){$('fiche').close();show('carte');cherche.value='i:'+m.dataset.m;on.add('bat');couches();dessine();tout()}});
+function clic(p){if(!p)return;if(p.dataset.b)return batiment(+p.dataset.b);const c=C[p.dataset.c],q=c[3][+p.dataset.n];
+ ouvre(c[1]+' '+c[0],p.dataset.c==='conq'?li([`Équipes <em>${q[2]} contre ${q[2]}</em>`,`Mise minimum <em>${{3:'50 000',6:'100 000',12:'200 000'}[q[2]]} $</em>`,`Récompense <em>${{3:'250 000',6:'500 000',12:'900 000'}[q[2]]} $</em>`]):`<p>${c[4]}</p>`,c[2]);}
+// déplacement et zoom
+const P=new Map();let bouge=0,dist=0,cible=null;
+svg.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1){bouge=0;cible=e.target.closest('.pin')}else{bouge=99;const[a,b]=[...P.values()];dist=Math.hypot(a[0]-b[0],a[1]-b[1])}try{svg.setPointerCapture(e.pointerId)}catch{}});
+svg.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const k=v[2]/dispo().width,dx=e.clientX-o[0],dy=e.clientY-o[1];
+ if(P.size===1){bouge+=Math.abs(dx)+Math.abs(dy);if(bouge>6){v[0]-=dx*k;v[1]-=dy*k;borne();place()}P.set(e.pointerId,[e.clientX,e.clientY])}
+ else{P.set(e.pointerId,[e.clientX,e.clientY]);const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(dist&&d)zoom(dist/d,(a[0]+b[0])/2,(a[1]+b[1])/2);dist=d}});
+const fin=e=>{if(!P.delete(e.pointerId))return;if(e.type==='pointerup'&&!P.size&&bouge<=6)clic(cible)};
+svg.addEventListener('pointerup',fin);svg.addEventListener('pointercancel',fin);
+svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY>0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false});
+svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();clic(e.target.closest('.pin'))}});
+$('zp').onclick=()=>zoom(1/1.5);$('zm').onclick=()=>zoom(1.5);$('zt').onclick=tout;
+couches();v=[180,120,690,560];dessine();
+new ResizeObserver(()=>{if(dispo().width){if(!svg.dataset.ok){svg.dataset.ok=1;tout()}else{borne();place()}}}).observe(svg);
+}
+if(TITRE[location.hash.slice(1)])show(location.hash.slice(1));
 }
 </script>
 </body>
