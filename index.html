@@ -12,7 +12,7 @@
 :root[data-theme=light]{color-scheme:light;--bg:#efece4;--tile:#fff;--ink:#16171a;--mute:#5d6169;--gold:#b07400;--purple:#7436d6;--teal:#13806a;--green:#2f8a10;--grey:#7b808a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.3 Inter,system-ui,sans-serif;overflow-x:clip}
-main{padding:12px 12px 40px;max-width:1400px;margin:0 auto}
+main{padding:12px 12px 40px;max-width:1900px;margin:0 auto}
 header{position:sticky;top:0;z-index:2;background:var(--bg);padding:8px 0 10px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 h1{font:600 clamp(24px,4vw,34px)/1.05 Oswald,Impact,sans-serif;margin:0}
 .f{display:flex;flex-wrap:wrap;gap:6px}
@@ -87,6 +87,13 @@ button.t:focus-visible,#x:focus-visible{outline:3px solid var(--ink);outline-off
 .mini button{font:600 12px Inter,sans-serif;color:var(--ink);background:var(--bg);border:2px solid #444a55;border-radius:10px;padding:6px;cursor:pointer}
 .mini img{display:block;width:100%;height:48px;object-fit:contain;margin-bottom:4px}
 .voir{width:100%;min-height:46px;margin-top:14px;font:600 16px Inter,sans-serif;border-radius:10px;border:0;background:var(--gold);color:#111;cursor:pointer}
+@media(min-width:1000px){
+#e{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:0 24px;align-items:start}
+#e .c{position:sticky;top:120px}
+#e .c .grid{grid-template-columns:1fr 1fr}
+#e .c h2{flex-wrap:wrap;row-gap:2px}
+#e .t{padding:6px 6px 7px;gap:4px}#e .t img{height:72px}
+}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -108,7 +115,7 @@ button.t:focus-visible,#x:focus-visible{outline:3px solid var(--ink);outline-off
 <section class="v" id="v"><h2>Violet <small>29 objets · set de 3 = 150 000 $</small></h2><div class="grid"></div></section>
 <div id="e">
 <section class="e"><h2>Vert <small>42 objets · set de 3 + 10 gris = 50 000 $</small></h2><div class="grid"></div></section>
-<section class="c"><h2>Gris <small>à garder par 10, pour finir les sets verts</small></h2><div class="grid"></div></section>
+<section class="c"><h2>Gris <small>à garder par 10</small></h2><div class="grid"></div></section>
 </div>
 <p style="color:var(--mute);font-size:13px;margin-top:24px">Tout objet doré, violet ou vert absent de cette page ne sert à aucune collection : vends-le. Images et données : MetaForge (décembre 2026).</p>
 </div>
