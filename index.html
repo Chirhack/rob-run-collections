@@ -46,6 +46,20 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 .tb td,.tb th{padding:8px 6px;border-bottom:1px solid #2c3038;text-align:left;vertical-align:middle}
 .tb img{width:44px;height:44px;object-fit:contain}
 .warn{background:#2a2316;border-left:4px solid var(--gold);padding:10px 12px;border-radius:8px;font-size:14px;margin:6px 0 14px}
+button.t{font:inherit;color:inherit;cursor:pointer;width:100%}
+button.t:hover{filter:brightness(1.2)}
+button.t:focus-visible,#x:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#fiche{--c:var(--gold);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;background:var(--tile);color:var(--ink);border:3px solid var(--c);border-radius:16px;padding:16px}
+#fiche::backdrop{background:rgba(0,0,0,.65)}
+#fiche .hd{display:flex;align-items:center;gap:12px}
+#fiche .hd img{width:92px;height:92px;object-fit:contain}
+#fiche h3{flex:1;margin:0;font:600 24px/1.15 Oswald,sans-serif}
+#x{align-self:flex-start;width:44px;height:44px;font-size:22px;border-radius:10px;border:2px solid #444a55;background:transparent;color:var(--ink);cursor:pointer}
+#fiche h4{margin:14px 0 6px;font-size:14px;color:var(--mute)}
+#fiche ul{margin:0;padding:0;list-style:none}
+#fiche li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #8884}
+#fiche em{font-style:normal;color:var(--mute);white-space:nowrap}
+#fiche .px{margin:6px 0 0}#fiche .nt{font-size:13px;color:var(--mute);margin:12px 0 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -62,6 +76,7 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
  </div>
 </header>
 <div id="col">
+<p style="color:var(--mute);margin:4px 0 0">Appuie sur un objet pour voir où le trouver.</p>
 <section class="g" id="g"><h2>Doré <small>30 objets · set de 3 = 500 000 $</small></h2><div class="grid"></div></section>
 <section class="v" id="v"><h2>Violet <small>29 objets · set de 3 = 150 000 $</small></h2><div class="grid"></div></section>
 <div id="e">
@@ -78,6 +93,35 @@ h2 small{font:500 14px Inter,sans-serif;color:var(--mute)}
 <p style="color:var(--mute);font-size:13px;margin-top:18px">Lingot d'or et Décodeur épique sont marqués « troquables » mais n'ont aucune recette : vends les lingots. Le Droit d'expulsion est de nouveau au troc depuis le 18/12, contre des décodeurs : regarde le nombre demandé à la porte. Le Jammer (Grand Hotel) se trouve seulement en butin rare. Source : MetaForge, mis à jour le 14/12/2026.</p>
 </div>
 </main>
+<dialog id="fiche" aria-labelledby="ft"><div class="hd"><img id="fi" alt=""><h3 id="ft"></h3><button id="x" type="button" aria-label="Fermer">✕</button></div><div id="fc"></div></dialog>
+<script>
+// Lieux des objets. Source : MetaForge (carte et base de données ROB RUN), 30/12/2026.
+const BAT=["Supérette de Sunny Beach","Supérette du centre-ville (nord)","Supérette du centre-ville (centre)","Ocean Breeze Café (Sunny Beach)","Rusty Burgers (centre-ville)","Station-service (centre-ville)","Grand Hotel (Sunny Beach)","Strip Club (Sunny Beach)","Seasons Hotel (Sunny Beach)","Reef Hotel (Sunny Beach)","Bijouterie ouest (Sunny Beach)","Bijouterie est (centre-ville)","Magasin d'équipement ouest (Sunny Beach)","Magasin d'équipement est (centre-ville)","Armurerie ouest (Sunny Beach)","Armurerie est (centre-ville)","Magasin d'électronique de Sunny Beach","Magasin d'électronique du centre-ville","Pharmacie de Sunny Beach","Pharmacie du centre-ville","Manoir de l'aristocrate (Loraine Hills)","Cottage de luxe (Loraine Hills)","Cottage n°5 (Loraine Hills)","Cottage n°4 (Loraine Hills)","Cottage n°3 (Loraine Hills)","Art Gallery (île du milieu)","Commissariat (île du milieu)"];
+const VEND=["BD et alcool","matériel médical","électronique","bijoux","protections (Armor Dealer)","armes (Arms Dealer)","pièces auto","alcool"];
+// type : [nom, {bâtiment: nombre d'emplacements}]
+const TYPE={
+alcohol:["Alcool et cigares",{7:10,9:4,6:4,3:4,8:4,0:3,1:3,2:2,20:2,24:2,21:1,22:1,23:1,5:1,4:1}],
+art:["Art et antiquités",{25:49,6:6,22:6,21:6,20:4,9:4,8:3,23:3,24:2}],
+car_parts:["Pièces auto",{5:10,20:3,21:2,24:2,23:2}],
+electronics:["Électronique",{16:13,17:5,3:5,4:5,7:4,23:4,21:3,24:3,9:2,20:2,22:2,25:1}],
+gear:["Équipement",{13:4,12:3,25:2,26:1,5:1}],
+jewellery:["Vitrines de bijoux",{10:15,11:15,6:11}],
+medicine:["Médicaments",{18:4,19:4,23:1}]};
+// objet|type|bâtiments précis (x = nb d'étagères)|vendeurs|prix de base
+const LIEUX=Object.fromEntries(`jewelry_pouch_1|jewellery|6x22,10x8,11x8||150;necklace_1|jewellery||3|422;earrings_4|jewellery||3|398;necklace_5|jewellery||3|306;ring_1|jewellery||3|258;earrings_3|jewellery||3|390;equipment_2|gear|12,13|4|470;watch_1|jewellery||3|352;equipment_4|gear||4|716;equipment_1|gear||4|430;blade_1|art||5|504;weaponparts_box_1|gear|14x5,15x5,26x3||50;gunpowder_1|gear||5|330;weapon_trinket_1|gear|||426;weapon_trinket_4|gear|||410;gun_grease_1|gear||5|370;weapon_cleaning_1|gear||5|370;headphones_2|electronics||2|346;equip_carbine_1|gear|12x7,13x7||50;burner_1|gear||4|348;phone_2|electronics||2|190;console_1|electronics||2|470;lighter_1|||4|236;alcohol_9|alcohol||0,7|316;alcohol_7|alcohol||0,7|312;alcohol_3|alcohol|0,1,2,3,4||330;alcohol_box_1|alcohol|0x6,1x6,2x5,3x5,5x5,6x4,4x3,7x3,8x1,9x1||50;car_trinket_1|car_parts|||160;equip_carbine_2|gear||4|410;car_device_2|car_parts|5||440;car_spare_parts_1|car_parts|5x10,20x3,21x2,23x2,24x2||50;alcohol_8|alcohol||0,7|344;car_parts_2|car_parts||6|330;laptop_1|electronics||2|380;phone_1|electronics||2|156;car_parts_4|car_parts||6|246;alcohol_4|alcohol|||290;alcohol_1|alcohol|0,1,2,3,4,5|0,7|306;electronics_box_1|electronics|16x4,17x4||50;condoms_1|||0,1|230;pharma_pack_1|medicine|18x8,19x8||50;vial_7|medicine|||254;pharma_tools_1|medicine||1|246;pharma_tools_6|medicine|||206;vial_3|medicine||1|170;car_device_1|car_parts|||280;vial_1|medicine||1|250;equipment_10|gear|||2640;lighter_3||8,9||2976;alcohol_10|alcohol|||4760;headphones_1|electronics|16,17|2|230;car_parts_6|car_parts|||280;alcohol_6|alcohol|||5116;headphones_3|electronics|||6916;ring_5|jewellery|10,11||5078;console_3|electronics|||5980;necklace_4|jewellery|||5180;watch_6|jewellery|||5232;laptop_3|electronics||2|6436;car_device_3|car_parts|||3520;car_parts_5|car_parts|5||5360;blade_4|art|||5248;cigar_2|alcohol|||5670;gunpowder_2|gear|||3600;equip_carbine_3|gear|||4380;poker_cards_2|art|7||2670;pharma_tools_3|medicine|||3816;toy_3|art|||4986;vial_2|medicine|||3290;condoms_3||18,19||2860;perfume_4||||3316;antique_1|art|25||4300;weapon_trinket_2|gear|||3566;comics_3|art|20,21,22,23||5106;car_trinket_3|car_parts|||2560;earrings_2|jewellery|6,10,11||33840;gun_grease_2|gear|||3588;weapon_cleaning_2|gear|14,15||2950;car_trinket_4|car_parts|||2200;vial_5|medicine|18,19||25216;equipment_11|gear|12,13||30400;gun_grease_3|gear|||26444;ring_6|jewellery|6||34876;car_trinket_5|car_parts|||20160;journal_5|art|20,21,22,23||32226;laptop_4|electronics|16,17||29556;pharma_tools_5|medicine|||30620;weapon_trinket_3|gear|14,15||24890;baseball_card_1|art|||22556;equip_carbine_4|gear|||23200;condoms_5||||22960;headphones_5|electronics|||34716;watch_5|jewellery|6||32842;alcohol_12|alcohol|||23960;car_device_5|car_parts|||21280;car_parts_1|car_parts|||17076;toy_5|art|||33896;equipment_7|gear|||26510;phone_5|electronics|||21390;car_parts_8|car_parts|5||29760;comics_5|art|||30180;necklace_6|jewellery|6||30134;poker_cards_5|art|||22556;gunpowder_3|gear|||20000;blade_5|art|||27784;perfume_5||||20226;burner_3|gear|||32904;lighter_5||||20820`.split(';').map(l=>{const[k,t,b,v,p]=l.split('|');return[k,{t,b:b?b.split(',').map(x=>x.split('x').map(Number)):[],v:v?v.split(',').map(Number):[],p:+p}]}));
+function fiche(img){
+ const o=LIEUX[img];if(!o)return'';
+ const eur=n=>n.toLocaleString('fr-FR')+' $',li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+ const rack=o.b.some(b=>b[1]);let h=`<p class="px">Revente de base : <strong>${eur(o.p)}</strong></p>`;
+ if(o.b.length)h+=`<h4>${rack?'Étagères garanties (3 à 6 par étagère pleine)':'Bâtiments où il peut apparaître'}</h4>`+li(o.b.map(([i,n])=>BAT[i]+(n?` <em>${n} étagère${n>1?'s':''}</em>`:'')));
+ if(o.t&&!rack){const[n,m]=TYPE[o.t];const top=Object.entries(m).sort((a,b)=>b[1]-a[1]).filter(([i])=>!o.b.some(b=>b[0]==i)).slice(0,5);
+  if(top.length)h+=`<h4>${o.b.length?'Aussi possible':'Où chercher'} : emplacements « ${n} »</h4>`+li(top.map(([i,c])=>`${BAT[i]} <em>${c} emplacement${c>1?'s':''}</em>`));}
+ if(o.v.length)h+=`<h4>À acheter en rôle Citoyen</h4>`+li(o.v.map(i=>`Vendeur : ${VEND[i]} <em>≈ ${eur(o.p*3)}</em>`));
+ if(!o.b.length&&!o.t&&!o.v.length)h+='<p>Aucun lieu précis connu pour cet objet : il tombe au hasard dans le butin de Looty Bay.</p>';
+ else if(!rack&&(o.b.length||o.t))h+='<p class="nt">Le butin est tiré au hasard : l\'objet peut y apparaître, ce n\'est pas garanti.</p>';
+ return h;
+}
+</script>
 <script>
 {
 const G=[["Nightfall Collectible Knife","blade_5"],["SkyDragon Lighter","lighter_5"],["DUCHEE Perfume","perfume_5"],["High-precision Stove","burner_3"],["Joker's Choice Deck","poker_cards_5"],["Refined Gunpowder Kit","gunpowder_3"],["MASK Comic Book","comics_5"],["PENARAI Necklace","necklace_6"],["Royal Motors Emblem","car_parts_1"],["Premium Car Compressor","car_parts_8"],["Tuver Phone","phone_5"],["Modern Tactical Binoculars","equipment_7"],["CollectiToy x TA","toy_5"],["Premium Dashcam","car_device_5"],["Eason McKinley Card","baseball_card_1"],["Krystal Authority Bottle","alcohol_12"],["POLEX Watch","watch_5"],["Playgirl Condoms","condoms_5"],["Beat Head Headphones","headphones_5"],["Tactical Carabiner","equip_carbine_4"],["Drone Controller","weapon_trinket_3"],["PD STATION Laptop","laptop_4"],["Pit Bull Bobblehead","car_trinket_5"],["PRIDE Ring","ring_6"],["Dental Loupes","pharma_tools_5"],["Synthetic Gun Grease","gun_grease_3"],["Collectible Multitool","equipment_11"],["OPALINE Magazine","journal_5"],["AMINA Earrings","earrings_2"],["Cosmetic Ampule","vial_5"]];
@@ -94,12 +138,17 @@ const CAT=[
  ["Équipement & outils",/^(burner|equipment|equip_carbine)/],
  ["Jeux, BD & figurines",/^(comics|journal|baseball_card|poker_cards|toy)/]];
 const esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const tile=([n,img,note])=>`<div class="t"><img src="img/${img}.webp" alt="" loading="lazy"><b>${esc(n)}</b>${note?`<span>${note}</span>`:''}</div>`;
+const tile=([n,img,note])=>`<button type="button" class="t" data-i="${img}"><img src="img/${img}.webp" alt="" loading="lazy"><b>${esc(n)}</b>${note?`<span>${note}</span>`:''}</button>`;
 const groups=a=>CAT.map(([name,re])=>{const it=a.filter(x=>re.test(x[1])&&!a.done?.has(x));it.forEach(x=>(a.done??=new Set).add(x));return it.sort((x,y)=>x[1].localeCompare(y[1])).map(tile).join('')}).join('');
 document.querySelector('#g .grid').innerHTML=groups(G);
 document.querySelector('#v .grid').innerHTML=groups(V);
 document.querySelector('.e .grid').innerHTML=groups(E);
 document.querySelector('.c .grid').innerHTML=C.map(tile).join('');
+const dlg=document.getElementById('fiche');
+document.getElementById('col').addEventListener('click',e=>{const b=e.target.closest('button.t');if(!b)return;
+ document.getElementById('fi').src=`img/${b.dataset.i}.webp`;document.getElementById('ft').textContent=b.querySelector('b').textContent;
+ document.getElementById('fc').innerHTML=fiche(b.dataset.i);dlg.style.setProperty('--c',getComputedStyle(b).getPropertyValue('--c'));dlg.showModal();dlg.scrollTop=0;});
+dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.id==='x')dlg.close()});
 const f=document.getElementById('f');
 f.addEventListener('click',e=>{const k=e.target.dataset.k;if(!k)return;
  f.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===e.target));
